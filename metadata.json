@@ -1,0 +1,6 @@
+{
+  "name": "Sudan-China Digital Bridge & Ad Studio",
+  "description": "Dual-language platform with Chinese public website and Arabic admin dashboard featuring AI translation and Sudanese ad voiceover generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
