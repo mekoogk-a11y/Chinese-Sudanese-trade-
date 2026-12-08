@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Globe, ShieldCheck, Sparkles, CheckCircle2, Languages, ChevronDown, Phone, Mail, MessageSquare, Award, Briefcase, Factory, Send } from 'lucide-react';
+import { ArrowRight, Globe, ShieldCheck, Sparkles, CheckCircle2, Languages, ChevronDown, Phone, Mail, MessageSquare, Award, Briefcase, Factory, Bot, Send } from 'lucide-react';
+import AIChatModal from './AIChatModal';
 
 interface Article {
   id: string;
@@ -31,11 +32,24 @@ interface BrokerageProgram {
   targetMarkets: string;
 }
 
+interface Supplier {
+  id: string;
+  name: string;
+  country: string;
+  sector: string;
+  description: string;
+  products: string;
+  contactEmail: string;
+  whatsapp: string;
+  verified: boolean;
+}
+
 interface PublicData {
   siteName: string;
   articles: Article[];
   goldOffers: GoldOffer[];
   brokeragePrograms: BrokerageProgram[];
+  suppliers: Supplier[];
   announcement: string;
 }
 
@@ -47,130 +61,133 @@ type LangType = 'zh' | 'en' | 'ar';
 
 const translations = {
   zh: {
-    brand: '苏丹-中国经贸数字桥梁',
-    subtitle: 'Sudan-China Digital Bridge',
+    brand: 'China–Africa Smart Trade AI',
+    subtitle: '中非智能贸易与供应链枢纽',
     navAbout: '平台优势',
-    navGold: '黄金交易专区',
-    navBrokerage: '中非工业中介计划',
-    navCommodities: '核心特产',
+    navGold: '黄金交易',
+    navBrokerage: '工业中介',
+    navSuppliers: '供应商目录',
     navArticles: '经贸资讯',
     navInquiry: '商务对接',
+    aiAgentBtn: 'AI 智能贸易顾问',
     ctaInquiry: '立即咨询合作',
-    heroBadge: '中苏友谊深度经贸与供应链枢纽',
-    heroTitle: '连接苏丹优质资源与中国数字大市场',
-    heroDesc: '汇聚苏丹顶级阿拉伯胶、优质芝麻、稀有矿产与黄金资源。为中国进口商与投资者提供一站式贸易撮合、清关物流与数字供应链保障。',
-    exploreBtn: '探索核心特产',
+    heroBadge: 'China–Africa Smart Trade AI 智能系统',
+    heroTitle: '连接苏丹与非洲优质资源与中国制造工厂',
+    heroDesc: '多语言智能代理实时撮合，汇聚苏丹黄金、阿拉伯胶、优质芝麻，直连中国新能源与重工机械制造厂，提供全流程担保。',
+    exploreBtn: '探索黄金与中介',
     contactBtn: '联系商务代表',
     stat1: '天然直采原产地',
     stat2: '季度撮合交易额',
-    stat3: '中苏认证VIP会员',
+    stat3: '认证供应商',
     stat4: '双语专业清关支持',
     goldSectionTitle: '苏丹认证黄金交易与大宗贵金属专区',
     goldSectionDesc: '提供经LBMA及苏丹矿业部严格认证的24K高纯度黄金标准条与矿山原金直采服务，全程担保交易与安全出口。',
     brokerageSectionTitle: '中国制造工厂与非洲市场商业中介计划',
     brokerageSectionDesc: '架起中国顶尖工业制造厂与非洲庞大消费与基建市场的直连桥梁。消除中间环节，提供全方位贸易撮合与清关担保。',
-    commoditiesTitle: '苏丹核心战略商品与出口优势',
-    commoditiesDesc: '依托得天独厚的自然地理优势，向中国市场源源不断输送世界级高品质原料。',
+    suppliersTitle: 'Verified Suppliers Directory (认证供应商名录)',
+    suppliersDesc: '浏览经过严格认证的中非贸易商、矿业集团与制造工厂。',
     articlesTitle: '经贸资讯与最新动态',
     articlesDesc: '实时掌握中苏经贸合作前沿资讯、政策解读与展会信息。',
-    inquiryTitle: '开启您的中苏贸易与合作之旅',
-    inquiryDesc: '无论您是寻找黄金现货、优质阿拉伯胶、芝麻进口，还是开展中非工业中介合作，我们的双语专业团队随时为您服务。',
+    inquiryTitle: '提交采购需求 (RFQ) / 商务咨询',
+    inquiryDesc: '无论您是寻找黄金现货、优质阿拉伯胶、重型机械，还是希望加入供应商目录，我们的双语团队随时为您服务。',
     nameLabel: '您的姓名 / 称呼',
     companyLabel: '公司名称',
-    emailLabel: '电子邮箱或联系方式',
-    msgLabel: '合作需求详情',
-    submitBtn: '提交商务咨询并通过电邮发送',
-    successTitle: '咨询已成功提交并准备好电邮发送！',
+    emailLabel: '电子邮箱',
+    msgLabel: '采购需求详情 (RFQ)',
+    submitBtn: '提交采购需求并通过电邮发送',
+    successTitle: '采购需求已成功提交！',
     successDesc: '点击下方按钮将直接通过您的电邮客户端发送至官方邮箱: info@mojamaalnor.com',
     sendEmailBtn: '立即打开电邮客户端发送 (Email)',
     whatsappText: 'WhatsApp 快速直连',
     emailText: '官方客服邮箱',
     adminLogin: '管理员登录 (لوحة تحكم المسؤول)',
-    footerCopy: '© 2026 Sudan-China Trade Platform. All rights reserved.'
+    footerCopy: '© 2026 China–Africa Smart Trade AI. All rights reserved.'
   },
   en: {
-    brand: 'Sudan-China Digital & Trade Bridge',
-    subtitle: 'Connecting Resources & Markets',
+    brand: 'China–Africa Smart Trade AI',
+    subtitle: 'Intelligent Trade & Supply Chain Hub',
     navAbout: 'Advantages',
     navGold: 'Gold Trading',
-    navBrokerage: 'China-Africa Brokerage',
-    navCommodities: 'Commodities',
+    navBrokerage: 'Factory Brokerage',
+    navSuppliers: 'Supplier Directory',
     navArticles: 'Trade News',
-    navInquiry: 'Business Inquiry',
+    navInquiry: 'Submit RFQ',
+    aiAgentBtn: 'AI Trade Agent',
     ctaInquiry: 'Inquire Now',
-    heroBadge: 'Sudan-China Economic & Supply Chain Hub',
-    heroTitle: 'Connecting Sudan’s Premium Resources with China’s Digital Market',
-    heroDesc: 'Featuring premium Sudanese gum arabic, high-grade sesame, rare minerals, and gold. Providing end-to-end trade matching, logistics, and digital supply chain assurance.',
-    exploreBtn: 'Explore Commodities',
+    heroBadge: 'China–Africa Smart Trade AI System',
+    heroTitle: 'Connecting Sudan & Africa Resources with Chinese Manufacturing',
+    heroDesc: 'Multilingual AI agent real-time matching. Featuring Sudanese gold, gum arabic, and sesame, directly connected with Chinese renewable energy & heavy machinery plants.',
+    exploreBtn: 'Explore Gold & Brokerage',
     contactBtn: 'Contact Representatives',
     stat1: 'Direct Origin Sourcing',
     stat2: 'Quarterly Trade Volume',
-    stat3: 'Verified VIP Partners',
+    stat3: 'Verified Suppliers',
     stat4: '24/7 Bilingual Customs Support',
     goldSectionTitle: 'Certified Sudanese Gold Trading & Precious Metals Hub',
     goldSectionDesc: 'Offering LBMA and Sudanese Ministry of Mines certified 24K high-purity gold bullion and direct raw gold mining supply with secure escrow and export guarantees.',
     brokerageSectionTitle: 'China Manufacturing Factory & African Market Brokerage Program',
     brokerageSectionDesc: 'Bridging top-tier Chinese manufacturing plants directly with growing African consumer and infrastructure markets, eliminating middlemen and providing escrow security.',
-    commoditiesTitle: 'Sudanese Strategic Commodities & Export Advantages',
-    commoditiesDesc: 'Leveraging exceptional natural geographic advantages to deliver world-class high-quality raw materials to the Chinese market.',
+    suppliersTitle: 'Verified Suppliers Directory',
+    suppliersDesc: 'Browse strictly verified Sino-African traders, mining groups, and manufacturing plants.',
     articlesTitle: 'Trade News & Latest Updates',
     articlesDesc: 'Stay informed on the latest bilateral trade insights, policy interpretations, and exhibition news.',
-    inquiryTitle: 'Start Your Sudan-China Trade Journey',
-    inquiryDesc: 'Whether you are seeking gold spot trading, agricultural commodities, or factory brokerage, our bilingual team is ready to assist you.',
+    inquiryTitle: 'Submit RFQ (Request for Quotation) / Business Inquiry',
+    inquiryDesc: 'Whether you need gold spot trading, heavy machinery, or want to list as a supplier, our bilingual team is ready.',
     nameLabel: 'Your Name / Title',
     companyLabel: 'Company Name',
-    emailLabel: 'Email or Contact Info',
-    msgLabel: 'Cooperation Details',
-    submitBtn: 'Submit Inquiry & Prepare Email',
-    successTitle: 'Inquiry Prepared for Email Delivery!',
+    emailLabel: 'Email Address',
+    msgLabel: 'RFQ / Cooperation Details',
+    submitBtn: 'Submit RFQ & Prepare Email',
+    successTitle: 'RFQ Prepared for Email Delivery!',
     successDesc: 'Click the button below to send your inquiry directly via email to: info@mojamaalnor.com',
     sendEmailBtn: 'Send via Email Client (mailto)',
     whatsappText: 'WhatsApp Direct Chat',
     emailText: 'Official Support Email',
     adminLogin: 'Admin Login (لوحة تحكم المسؤول)',
-    footerCopy: '© 2026 Sudan-China Trade Platform. All rights reserved.'
+    footerCopy: '© 2026 China–Africa Smart Trade AI. All rights reserved.'
   },
   ar: {
-    brand: 'الجسر الرقمي التجاري بين السودان والصين',
-    subtitle: 'ربط الموارد والأسواق',
+    brand: 'China–Africa Smart Trade AI',
+    subtitle: 'منصة التجارة الذكية بين الصين وأفريقيا',
     navAbout: 'المميزات',
     navGold: 'تجارة الذهب',
-    navBrokerage: 'الوساطة الصناعية',
-    navCommodities: 'المنتجات',
+    navBrokerage: 'وساطة المصانع',
+    navSuppliers: 'دليل الموردين',
     navArticles: 'الأخبار',
-    navInquiry: 'التواصل',
+    navInquiry: 'طلب تسعير RFQ',
+    aiAgentBtn: 'الوكيل الذكي AI',
     ctaInquiry: 'استفسر الآن',
-    heroBadge: 'محور التجارة وسلاسل الإمداد بين السودان والصين',
-    heroTitle: 'ربط الموارد السودانية الفاخرة بالأسواق الصينية والعالمية',
-    heroDesc: 'نقدم عروض تجارة الذهب المعتمدة، أجود أنواع الصمغ العربي والسمسم، وبرنامج الوساطة التجارية المباشرة بين المصانع الصينية والأسواق الإفريقية.',
-    exploreBtn: 'استكشف المنتجات',
+    heroBadge: 'نظام الوكيل التجاري الذكي China–Africa Smart Trade AI',
+    heroTitle: 'ربط الموارد السودانية والأفريقية بالمصانع والأسواق الصينية',
+    heroDesc: 'وكيل ذكي متعدد اللغات للمطابقة الفورية، يوفر تجارة الذهب المعتمدة، الصمغ العربي، الآليات الثقيلة، وأنظمة الطاقة الشمسية بضمانات بنكية.',
+    exploreBtn: 'استكشف الذهب والوساطة',
     contactBtn: 'تواصل مع ممثلينا',
     stat1: 'مصدر مباشر من المناشئ',
     stat2: 'حجم التبادل التجاري الفصلي',
-    stat3: 'شركاء معتمدون VIP',
+    stat3: 'موردون معتمدون',
     stat4: 'دعم جمركي ثنائي 24/7',
     goldSectionTitle: 'عروض تجارة الذهب المعتمدة والسبائك النقية',
     goldSectionDesc: 'نوفر سبائك ذهب عيار 24 (99.99%) معتمدة من المركز السوداني لتنقية الذهب والمناجم، مع ضمانات الاعتماد الدولي والبيع الآمن والتصدير القانوني.',
     brokerageSectionTitle: 'برنامج الوساطة التجارية بين المصانع الصينية والأسواق الإفريقية',
     brokerageSectionDesc: 'نربط المصانع الصينية الرائدة (طاقة شمسية، آليات ثقيلة، إلكترونيات، وتكنولوجيا) مباشرة بالأسواق والموزعين في إفريقيا والسودان لضمان أفضل الأسعار والجودة.',
-    commoditiesTitle: 'السلع الاستراتيجية ومزايا التصدير السودانية',
-    commoditiesDesc: 'الاستفادة من المزايا الجغرافية الطبيعية لتوصيل أجود المواد الخام العالمية إلى السوق الصيني.',
+    suppliersTitle: 'دليل الموردين والمصنعين المعتمدين (Verified Suppliers)',
+    suppliersDesc: 'استعرض الموردين المعتمدين والشركات الصناعية والتعدينية في الصين والسودان وإفريقيا.',
     articlesTitle: 'الأخبار التجارية وآخر المستجدات',
     articlesDesc: 'تابع أحدث رؤى التبادل التجاري الثنائي، تفسيرات السياسات، وأخبار المعارض.',
-    inquiryTitle: 'ابدأ رحلة التجارة والتعاون بين السودان والصين',
-    inquiryDesc: 'سواء كنت مهتماً بشراء الذهب المعتمد، أو الاستفادة من برنامج الوساطة بين المصانع الصينية والأسواق الأفريقية، فريقنا المتخصص يقدم لك الدعم الكامل وتفعيل التواصل الفوري.',
+    inquiryTitle: 'تقديم طلب عروض أسعار (RFQ) / استفسار تجاري',
+    inquiryDesc: 'سواء كنت مهتماً بشراء الذهب المعتمد، أو الآليات والمعدات، أو تقديم عرض كمورد، فريقنا ووكيلينا الذكي جاهزون لمساعدتك.',
     nameLabel: 'اسمك / اللقب',
     companyLabel: 'اسم الشركة',
-    emailLabel: 'البريد الإلكتروني الخاص بك',
-    msgLabel: 'تفاصيل التعاون المطلوب (تجارة ذهب / وساطة مصانع / استيراد)',
-    submitBtn: 'تجهيز وإرسال الاستفسار عبر البريد الإلكتروني',
-    successTitle: 'تم حفظ استفسارك وتجهيز البريد الإلكتروني بنجاح!',
-    successDesc: 'انقر على الزر أدناه لفتح تطبيق البريد الإلكتروني وإرسال رسالتك مباشرة إلى البريد الرسمي: info@mojamaalnor.com',
+    emailLabel: 'البريد الإلكتروني',
+    msgLabel: 'تفاصيل طلب التسعير (RFQ) أو الاحتياج التجاري',
+    submitBtn: 'تجهيز وإرسال الطلب عبر البريد الإلكتروني',
+    successTitle: 'تم تجهيز طلب التسعير (RFQ) بنجاح!',
+    successDesc: 'انقر على الزر أدناه لفتح تطبيق البريد الإلكتروني وإرسال طلبك مباشرة إلى البريد الرسمي: info@mojamaalnor.com',
     sendEmailBtn: 'إرسال مباشر عبر البريد الإلكتروني (info@mojamaalnor.com)',
     whatsappText: 'تواصل مباشر عبر الواتساب',
     emailText: 'البريد الإلكتروني الرسمي',
     adminLogin: 'تسجيل دخول المشرف (لوحة التحكم)',
-    footerCopy: '© 2026 منصة التجارة بين السودان والصين. جميع الحقوق محفوظة.'
+    footerCopy: '© 2026 China–Africa Smart Trade AI. جميع الحقوق محفوظة.'
   }
 };
 
@@ -179,6 +196,7 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState<LangType>('zh'); // Default to Chinese
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', company: '', email: '', message: '' });
 
@@ -197,12 +215,29 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
       });
   }, []);
 
-  const handleSubmitInquiry = (e: React.FormEvent) => {
+  const handleSubmitInquiry = async (e: React.FormEvent) => {
     e.preventDefault();
     setInquirySubmitted(true);
-    // Construct mailto link
-    const subject = encodeURIComponent(`استفسار تجاري جديد من المنصة: ${formData.name} - ${formData.company}`);
-    const body = encodeURIComponent(`الاسم: ${formData.name}\nالشركة: ${formData.company}\nالبريد: ${formData.email}\n\nالرسالة:\n${formData.message}`);
+
+    try {
+      await fetch('/api/public/rfq', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clientName: formData.name,
+          companyName: formData.company,
+          country: 'Sudan/Africa',
+          productNeeded: formData.message,
+          quantity: 'As specified',
+          targetBudget: 'Negotiable'
+        })
+      });
+    } catch (err) {
+      console.error(err);
+    }
+
+    const subject = encodeURIComponent(`China-Africa RFQ / Inquiry: ${formData.name} - ${formData.company}`);
+    const body = encodeURIComponent(`Name: ${formData.name}\nCompany: ${formData.company}\nEmail: ${formData.email}\n\nDetails:\n${formData.message}`);
     window.location.href = `mailto:info@mojamaalnor.com?subject=${subject}&body=${body}`;
   };
 
@@ -211,13 +246,16 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
       dir={lang === 'ar' ? 'rtl' : 'ltr'} 
       className={`min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-amber-500 selection:text-white ${lang === 'ar' ? 'font-arabic' : ''}`}
     >
+      {/* AI Chat Modal */}
+      <AIChatModal isOpen={aiModalOpen} onClose={() => setAiModalOpen(false)} defaultLang={lang} />
+
       {/* Fixed Sticky Header & Language Switcher Bar */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 px-6 py-3.5 shadow-sm">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-6 py-3.5 shadow-sm">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-6">
           {/* Zone 1: Brand Wordmark */}
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center text-white font-bold text-xl shadow-sm">
-              {lang === 'ar' ? 'س' : lang === 'en' ? 'S' : '苏'}
+              AI
             </div>
             <div>
               <span className="text-base font-bold tracking-tight text-slate-900 block whitespace-nowrap shrink-0">
@@ -232,17 +270,26 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
             <a href="#about" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">{t.navAbout}</a>
             <a href="#gold" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0 text-amber-600 font-bold">{t.navGold}</a>
             <a href="#brokerage" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">{t.navBrokerage}</a>
-            <a href="#commodities" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">{t.navCommodities}</a>
+            <a href="#suppliers" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">{t.navSuppliers}</a>
             <a href="#articles" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">{t.navArticles}</a>
             <a href="#inquiry" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">{t.navInquiry}</a>
           </nav>
 
-          {/* Zone 3: Email + WhatsApp + Language Switcher + Primary CTA */}
+          {/* Zone 3: AI Agent Button + WhatsApp + Language Switcher + Primary CTA */}
           <div className="flex items-center gap-2.5 shrink-0">
+            {/* AI Agent Trigger Button */}
+            <button
+              onClick={() => setAiModalOpen(true)}
+              className="px-3.5 py-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 animate-pulse"
+            >
+              <Bot className="w-4 h-4" />
+              <span>{t.aiAgentBtn}</span>
+            </button>
+
             {/* Direct Email Button */}
             <a
               href="mailto:info@mojamaalnor.com"
-              className="hidden lg:inline-flex items-center gap-2 px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl transition-all shadow-sm"
+              className="hidden lg:inline-flex items-center gap-2 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm"
               title="info@mojamaalnor.com"
             >
               <Mail className="w-4 h-4" />
@@ -300,27 +347,20 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
                 </div>
               )}
             </div>
-
-            <a
-              href="#inquiry"
-              className="hidden sm:inline-flex px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800 transition-all shadow-sm whitespace-nowrap shrink-0"
-            >
-              {t.ctaInquiry}
-            </a>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative pt-20 pb-32 overflow-hidden bg-slate-950 text-white">
-        <div className="absolute inset-0 z-0 opacity-40">
+      <section className="relative pt-24 pb-36 overflow-hidden bg-slate-900 text-white">
+        <div className="absolute inset-0 z-0 opacity-85">
           <img
             src="/src/assets/images/sudan_china_trade_hero_1796716792809.jpg"
-            alt="Sudan-China Trade"
+            alt="China Africa Trade AI"
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/50 to-transparent" />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6">
@@ -336,19 +376,19 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
               {t.heroDesc}
             </p>
             <div className="flex flex-wrap items-center gap-4">
+              <button
+                onClick={() => setAiModalOpen(true)}
+                className="px-6 py-3.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-amber-600/30 flex items-center gap-2"
+              >
+                <Bot className="w-5 h-5" />
+                <span>{lang === 'ar' ? 'تحدث مع الوكیل الذكي AI' : lang === 'en' ? 'Chat with AI Agent' : '与 AI 智能顾问对话'}</span>
+              </button>
               <a
                 href="#gold"
-                className="px-6 py-3 bg-amber-600 text-white font-semibold rounded-xl hover:bg-amber-500 transition-all shadow-lg shadow-amber-600/20 flex items-center gap-2"
+                className="px-6 py-3.5 bg-white/10 backdrop-blur-md border border-white/20 text-white font-semibold rounded-xl hover:bg-white/20 transition-all flex items-center gap-2"
               >
                 <Award className="w-4 h-4" />
-                <span>{lang === 'ar' ? 'عروض تجارة الذهب' : lang === 'en' ? 'Gold Offers' : '黄金交易专区'}</span>
-              </a>
-              <a
-                href="#brokerage"
-                className="px-6 py-3 bg-white/10 backdrop-blur-md border border-white/20 text-white font-semibold rounded-xl hover:bg-white/20 transition-all flex items-center gap-2"
-              >
-                <Factory className="w-4 h-4" />
-                <span>{lang === 'ar' ? 'وساطة المصانع الصينية' : lang === 'en' ? 'Factory Brokerage' : '中非工业中介计划'}</span>
+                <span>{t.exploreBtn}</span>
               </a>
             </div>
           </div>
@@ -360,11 +400,11 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
               <div className="text-sm text-slate-400">{t.stat1}</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-amber-400 font-mono mb-1">$24.6M</div>
+              <div className="text-3xl font-bold text-amber-400 font-mono mb-1">$28.9M</div>
               <div className="text-sm text-slate-400">{t.stat2}</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-amber-400 font-mono mb-1">390+</div>
+              <div className="text-3xl font-bold text-amber-400 font-mono mb-1">410+</div>
               <div className="text-sm text-slate-400">{t.stat3}</div>
             </div>
             <div>
@@ -419,7 +459,7 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
 
                 <div className="flex items-center gap-4">
                   <a
-                    href="mailto:info@mojamaalnor.com?subject=Gold%20Trading%20Inquiry&body=I%20am%20interested%20in%20gold%20offer:%20"
+                    href="mailto:info@mojamaalnor.com?subject=Gold%20Trading%20Inquiry&body=I%20am%20interested%20in%20gold%20offer"
                     className="flex-1 py-3 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-xl transition-all text-center text-xs flex items-center justify-center gap-2 shadow-md"
                   >
                     <Mail className="w-4 h-4" />
@@ -441,169 +481,51 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
         </div>
       </section>
 
-      {/* China-Africa Commercial Brokerage Program (برنامج الوساطة التجارية بين المصانع الصينية والأسواق الإفريقية) */}
-      <section id="brokerage" className="py-24 bg-white">
+      {/* Verified Suppliers Directory */}
+      <section id="suppliers" className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-4">
-              <Factory className="w-4 h-4" />
-              <span>{lang === 'ar' ? 'برنامج الوساطة الصناعية' : lang === 'en' ? 'Factory Brokerage Program' : '中非工业制造中介撮合计划'}</span>
-            </div>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 mb-4">{t.brokerageSectionTitle}</h2>
-            <p className="text-slate-600 text-sm leading-relaxed">{t.brokerageSectionDesc}</p>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 mb-4">{t.suppliersTitle}</h2>
+            <p className="text-slate-600 text-sm">{t.suppliersDesc}</p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {data?.brokeragePrograms?.map(prog => (
-              <div key={prog.id} className="bg-slate-50 border border-slate-200 rounded-3xl p-8 flex flex-col justify-between hover:border-emerald-500/50 transition-all shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {data?.suppliers?.map(sup => (
+              <div key={sup.id} className="bg-slate-50 border border-slate-200 rounded-3xl p-8 flex flex-col justify-between shadow-sm">
                 <div>
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-600/10 text-emerald-600 flex items-center justify-center font-bold mb-6">
-                    <Factory className="w-6 h-6" />
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">{sup.country}</span>
+                    {sup.verified && <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">✓ Verified Supplier</span>}
                   </div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-3">
-                    {lang === 'ar' ? prog.categoryAr : prog.categoryZh}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                    {lang === 'ar' ? prog.descriptionAr : prog.descriptionZh}
-                  </p>
+                  <h3 className="text-lg font-bold text-slate-900 mb-2">{sup.name}</h3>
+                  <div className="text-xs text-amber-600 font-semibold mb-3">{sup.sector}</div>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-6">{sup.description}</p>
+                  <div className="text-xs text-slate-500 mb-6 bg-white p-3 rounded-xl border border-slate-200">
+                    <strong>Products:</strong> {sup.products}
+                  </div>
                 </div>
 
-                <div className="space-y-3 pt-4 border-t border-slate-200 text-xs text-slate-500">
-                  <div className="flex justify-between">
-                    <span>{lang === 'ar' ? 'المصانع الشريكة:' : 'Partner Plants:'}</span>
-                    <span className="font-semibold text-slate-800">{prog.partnerFactories}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{lang === 'ar' ? 'الأسواق المستهدفة:' : 'Target Markets:'}</span>
-                    <span className="font-semibold text-slate-800">{prog.targetMarkets}</span>
-                  </div>
+                <div className="pt-4 border-t border-slate-200 flex items-center gap-3">
                   <a
-                    href="mailto:info@mojamaalnor.com?subject=Factory%20Brokerage%20Program%20Inquiry"
-                    className="w-full mt-4 py-3 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-xl transition-all text-center block flex items-center justify-center gap-2"
+                    href={`mailto:${sup.contactEmail}`}
+                    className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl text-center transition-all flex items-center justify-center gap-1.5"
                   >
-                    <Mail className="w-4 h-4" />
-                    <span>{lang === 'ar' ? 'طلب وساطة عبر البريد' : 'Request via Email'}</span>
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Contact Email</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${sup.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl text-center transition-all flex items-center gap-1.5"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
                   </a>
                 </div>
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Core Commodities Showcase */}
-      <section id="commodities" className="py-24 bg-slate-50 border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 mb-4">{t.commoditiesTitle}</h2>
-            <p className="text-slate-600">{t.commoditiesDesc}</p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-            {/* Card 1 */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 flex flex-col justify-between shadow-sm">
-              <div>
-                <div className="w-full h-48 rounded-xl overflow-hidden mb-6 bg-slate-200">
-                  <img
-                    src="/src/assets/images/arabian_gum_sesame_product_1796716792817.jpg"
-                    alt="Arabian Gum"
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-                <div className="text-xs text-amber-600 font-semibold mb-2">Global Origin · Top Raw Material</div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">苏丹天然阿拉伯胶 (Gum Arabic)</h3>
-                <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                  苏丹是非洲最大的阿拉伯胶生产国，占全球出口量的70%以上。广泛应用于食品饮料、医药制造与高端化工。
-                </p>
-              </div>
-              <div className="flex items-center justify-between text-xs text-slate-500 pt-4 border-t border-slate-200">
-                <span>Purity: 99.8%</span>
-                <span>Export: 120k Tons</span>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 flex flex-col justify-between shadow-sm">
-              <div>
-                <div className="w-full h-48 rounded-xl overflow-hidden mb-6 bg-slate-200">
-                  <img
-                    src="/src/assets/images/arabian_gum_sesame_product_1796716792817.jpg"
-                    alt="Sudanese Sesame"
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-                <div className="text-xs text-amber-600 font-semibold mb-2">High Oil Content · Premium Sesame</div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">高加소白芝麻与红芝麻</h3>
-                <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                  苏丹白芝麻以颗粒饱满、香味浓郁、含油量高著称，在中国及亚洲高端芝麻油及食品加工市场享有极高声誉。
-                </p>
-              </div>
-              <div className="flex items-center justify-between text-xs text-slate-500 pt-4 border-t border-slate-200">
-                <span>Oil Content: 52%+</span>
-                <span>Direct Port Delivery</span>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 flex flex-col justify-between shadow-sm">
-              <div>
-                <div className="w-full h-48 rounded-xl overflow-hidden mb-6 bg-slate-200 flex items-center justify-center bg-slate-900 text-amber-400 font-bold text-2xl">
-                  Mining & Gold
-                </div>
-                <div className="text-xs text-amber-600 font-semibold mb-2">Strategic Investment · Exploration</div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">黄金与稀有金属勘探开发</h3>
-                <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                  苏丹拥有丰富的黄金及多种稀有矿产资源。平台为中国大型矿业集团提供合规投资咨询、许可协助与技术合作。
-                </p>
-              </div>
-              <div className="flex items-center justify-between text-xs text-slate-500 pt-4 border-t border-slate-200">
-                <span>Compliance Assured</span>
-                <span>Government Backing</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Articles / News Feed */}
-      <section id="articles" className="py-24 bg-white border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900 mb-4">{t.articlesTitle}</h2>
-              <p className="text-slate-600">{t.articlesDesc}</p>
-            </div>
-          </div>
-
-          {loading ? (
-            <div className="text-center py-12 text-slate-500">Loading professional insights...</div>
-          ) : data?.articles && data.articles.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {data.articles.map(article => (
-                <article key={article.id} className="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
-                      <span>{article.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{article.date}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>Views {article.views}</span>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-900 mb-3 leading-snug">{article.title}</h3>
-                    <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed mb-6">{article.content}</p>
-                  </div>
-                  <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-                    <span className="text-xs font-medium text-amber-600">Official Release</span>
-                    <span className="text-xs text-slate-400">Verified & Published</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12 text-slate-500">No public articles available.</div>
-          )}
         </div>
       </section>
 
@@ -625,7 +547,7 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
                   <h3 className="text-xl font-bold text-white mb-2">{t.successTitle}</h3>
                   <p className="text-slate-300 text-sm">{t.successDesc}</p>
                   <a
-                    href={`mailto:info@mojamaalnor.com?subject=Inquiry%20from%20${encodeURIComponent(formData.name)}&body=${encodeURIComponent(formData.message)}`}
+                    href={`mailto:info@mojamaalnor.com?subject=RFQ%20from%20${encodeURIComponent(formData.name)}&body=${encodeURIComponent(formData.message)}`}
                     className="inline-flex items-center gap-2 px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl transition-all shadow-lg"
                   >
                     <Mail className="w-5 h-5" />
@@ -677,7 +599,7 @@ export default function PublicWebsite({ onOpenAdminLogin }: PublicWebsiteProps) 
                       value={formData.message}
                       onChange={e => setFormData({ ...formData, message: e.target.value })}
                       className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-amber-500"
-                      placeholder="Please specify gold trading interest or factory brokerage requirements..."
+                      placeholder="Specify product requirements, quantities, and target delivery port..."
                     />
                   </div>
                   <button
